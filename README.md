@@ -7,3 +7,6 @@ Open Actions → Build Android APK. Download the AW-Notes-APK artifact from a su
 
 ## Local build
 JDK 17, Gradle 8.9, Android SDK 35. Run `gradle :app:assembleDebug :app:lintDebug`.
+
+## Version 2.0
+Custom categories, category search/filter, interactive checklists, PDF export, JSON backup and merge restore. Existing data schema and storage name remain compatible. APKs from different debug signing keys cannot update each other; never uninstall the working version before separately saving important notes. V1 can share individual notes as text. Backups are not encrypted.
