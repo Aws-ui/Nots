@@ -89,12 +89,17 @@ public class MainActivity extends Activity {
     void margin(LinearLayout parent,View child,int width,int height,int top) { LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(width,height);p.topMargin=dp(top);parent.addView(child,p); }
     void startScreen() {
         palette();root=vertical();root.setBackgroundColor(bg);root.setPadding(dp(20),dp(16),dp(20),dp(12));
-        if(android.os.Build.VERSION.SDK_INT>=35) {
-            root.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
-                android.graphics.Insets ime=insets.getInsets(WindowInsets.Type.ime());
-                v.setPadding(dp(20)+bars.left,dp(16)+bars.top,dp(20)+bars.right,dp(12)+Math.max(bars.bottom,ime.bottom)); return WindowInsets.CONSUMED;});
-        }
+        if(android.os.Build.VERSION.SDK_INT>=35) applyModernInsets();
         setContentView(root);root.requestApplyInsets();
+    }
+    @android.annotation.TargetApi(35)
+    void applyModernInsets() {
+        root.setOnApplyWindowInsetsListener((v,insets)->{
+            android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
+            android.graphics.Insets ime=insets.getInsets(WindowInsets.Type.ime());
+            v.setPadding(dp(20)+bars.left,dp(16)+bars.top,dp(20)+bars.right,dp(12)+Math.max(bars.bottom,ime.bottom));
+            return WindowInsets.CONSUMED;
+        });
     }
     void showHome() {
         editing=false; current=null; titleInput=null;bodyInput=null;startScreen();
@@ -115,7 +120,7 @@ public class MainActivity extends Activity {
     void renderList() {
         list.removeAllViews();ArrayList<Note> visible=new ArrayList<>();String q=query.trim().toLowerCase(Locale.ROOT);
         for(Note n:notes) if((!pinnedOnly||n.pinned)&&(n.title+"\n"+n.body).toLowerCase(Locale.ROOT).contains(q)) visible.add(n);
-        visible.sort((a,b)->a.pinned!=b.pinned?(a.pinned?-1:1):Long.compare(b.updated,a.updated));count.setText(visible.size()+ (visible.size()==1?" note":" notes"));
+        Collections.sort(visible,(a,b)->a.pinned!=b.pinned?(a.pinned?-1:1):Long.compare(b.updated,a.updated));count.setText(visible.size()+ (visible.size()==1?" note":" notes"));
         if(visible.isEmpty()) { TextView empty=label(notes.isEmpty()?"No notes yet.\nTap New note to get started.":"No matching notes.",16,muted,false);empty.setGravity(Gravity.CENTER);empty.setPadding(0,dp(45),0,dp(45));list.addView(empty);return; }
         for(Note n:visible) {
             LinearLayout card=vertical();card.setPadding(dp(17),dp(14),dp(17),dp(14));card.setBackground(rounded((dark?darkCards:lightCards)[n.color],18));
